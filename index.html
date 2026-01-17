@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftTrack - Package Tracking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0066FF',
+            'primary-dark': '#0052CC',
+            secondary: '#1a1a2e',
+            accent: '#00D4AA',
+            background: '#f8fafc',
+            foreground: '#0f172a',
+            muted: '#64748b',
+            border: '#e2e8f0'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-background min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-border sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+            </svg>
+          </div>
+          <span class="text-xl font-bold text-foreground">SwiftTrack</span>
+        </a>
+        <nav class="flex items-center gap-6">
+          <a href="index.html" class="text-muted hover:text-foreground transition-colors">Track</a>
+          <a href="admin.html" class="text-muted hover:text-foreground transition-colors">Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-secondary to-slate-800 text-white py-20">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Track Your Package</h1>
+      <p class="text-lg text-slate-300 mb-8">Enter your tracking number to get real-time updates on your shipment</p>
+      
+      <!-- Search Form -->
+      <form id="trackingForm" class="max-w-xl mx-auto">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1 relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input 
+              type="text" 
+              id="trackingInput" 
+              placeholder="Enter tracking number (e.g., SWT-847291036)"
+              class="w-full pl-12 pr-4 py-4 rounded-xl text-foreground bg-white border-0 focus:ring-2 focus:ring-primary outline-none"
+            >
+          </div>
+          <button 
+            type="submit"
+            class="bg-primary hover:bg-primary-dark text-white font-semibold px-8 py-4 rounded-xl transition-colors"
+          >
+            Track Package
+          </button>
+        </div>
+        <p id="errorMessage" class="text-red-400 mt-3 hidden"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-2xl font-bold text-center text-foreground mb-12">Why Choose SwiftTrack?</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-foreground mb-2">Real-Time Updates</h3>
+          <p class="text-muted">Get instant notifications as your package moves through our network</p>
+        </div>
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-foreground mb-2">Live Map Tracking</h3>
+          <p class="text-muted">See exactly where your package is on an interactive map</p>
+        </div>
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-foreground mb-2">Accurate ETAs</h3>
+          <p class="text-muted">Know exactly when to expect your delivery with precise estimates</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-secondary text-white py-8">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+      <p class="text-slate-400">&copy; 2026 SwiftTrack. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="package-store.js"></script>
+  <script>
+    document.getElementById('trackingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const trackingNumber = document.getElementById('trackingInput').value.trim().toUpperCase();
+      const errorMessage = document.getElementById('errorMessage');
+      
+      if (!trackingNumber) {
+        errorMessage.textContent = 'Please enter a tracking number';
+        errorMessage.classList.remove('hidden');
+        return;
+      }
+      
+      const pkg = PackageStore.getPackage(trackingNumber);
+      if (!pkg) {
+        errorMessage.textContent = 'Package not found. Please check your tracking number.';
+        errorMessage.classList.remove('hidden');
+        return;
+      }
+      
+      window.location.href = `track.html?id=${trackingNumber}`;
+    });
+  </script>
+</body>
+</html>

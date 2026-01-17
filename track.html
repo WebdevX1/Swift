@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Package - SwiftTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0066FF',
+            'primary-dark': '#0052CC',
+            secondary: '#1a1a2e',
+            accent: '#00D4AA',
+            background: '#f8fafc',
+            foreground: '#0f172a',
+            muted: '#64748b',
+            border: '#e2e8f0'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-background min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-border sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+            </svg>
+          </div>
+          <span class="text-xl font-bold text-foreground">SwiftTrack</span>
+        </a>
+        <nav class="flex items-center gap-6">
+          <a href="index.html" class="text-muted hover:text-foreground transition-colors">Track</a>
+          <a href="admin.html" class="text-muted hover:text-foreground transition-colors">Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Loading state -->
+    <div id="loadingState" class="text-center py-20">
+      <div class="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto"></div>
+      <p class="mt-4 text-muted">Loading package information...</p>
+    </div>
+
+    <!-- Not found state -->
+    <div id="notFoundState" class="hidden text-center py-20">
+      <svg class="w-20 h-20 text-muted mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <h2 class="text-2xl font-bold text-foreground mb-2">Package Not Found</h2>
+      <p class="text-muted mb-6">We couldn't find a package with that tracking number.</p>
+      <a href="index.html" class="btn-primary inline-block px-6 py-3">Track Another Package</a>
+    </div>
+
+    <!-- Special status message (picked up / delivered) -->
+    <div id="specialStatus" class="hidden">
+      <div class="max-w-2xl mx-auto text-center py-20">
+        <div id="specialStatusIcon" class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6"></div>
+        <h2 id="specialStatusTitle" class="text-3xl font-bold text-foreground mb-4"></h2>
+        <p id="specialStatusMessage" class="text-lg text-muted mb-8"></p>
+        <a href="index.html" class="btn-primary inline-block px-6 py-3">Track Another Package</a>
+      </div>
+    </div>
+
+    <!-- Tracking content -->
+    <div id="trackingContent" class="hidden">
+      <!-- Tracking header -->
+      <div class="mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-muted text-sm">Tracking Number</p>
+            <h1 id="trackingNumber" class="text-2xl font-bold text-foreground"></h1>
+          </div>
+          <div id="statusBadge" class="status-badge"></div>
+        </div>
+      </div>
+
+      <!-- Map and Timeline Grid -->
+      <div class="grid lg:grid-cols-2 gap-6 mb-8">
+        <!-- Map -->
+        <div class="bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div class="p-4 border-b border-border">
+            <h2 class="font-semibold text-foreground">Live Tracking Map</h2>
+          </div>
+          <div class="map-container h-80 relative">
+            <div class="map-grid"></div>
+            <svg id="mapSvg" class="absolute inset-0 w-full h-full" viewBox="0 0 400 200">
+              <!-- Route line background -->
+              <path id="routePath" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <!-- Progress line -->
+              <path id="progressPath" stroke="#00D4AA" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <!-- Animated dashes -->
+              <path id="dashPath" stroke="#0066FF" stroke-width="2" fill="none" stroke-dasharray="5,5" class="animate-dash" stroke-linecap="round"/>
+              <!-- Origin marker -->
+              <g id="originMarker">
+                <circle r="8" fill="#0066FF"/>
+                <circle r="4" fill="white"/>
+              </g>
+              <!-- Destination marker -->
+              <g id="destMarker">
+                <circle r="8" fill="#dc2626"/>
+                <circle r="4" fill="white"/>
+              </g>
+              <!-- Current position marker -->
+              <g id="currentMarker">
+                <circle r="12" fill="#0066FF" opacity="0.3" class="animate-pulse-dot"/>
+                <circle r="8" fill="#0066FF"/>
+                <circle r="4" fill="white"/>
+              </g>
+            </svg>
+            <!-- Location label -->
+            <div id="currentLocationLabel" class="absolute bottom-4 left-4 bg-white/90 backdrop-blur px-3 py-2 rounded-lg shadow-lg">
+              <p class="text-xs text-muted">Current Location</p>
+              <p id="currentLocationText" class="font-semibold text-foreground"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div class="p-4 border-b border-border">
+            <h2 class="font-semibold text-foreground">Tracking History</h2>
+          </div>
+          <div id="timeline" class="p-4 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Package Details -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Shipment Info -->
+        <div class="bg-white rounded-2xl shadow-sm border border-border p-6">
+          <h3 class="font-semibold text-foreground mb-4">Shipment Details</h3>
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs text-muted">From</p>
+                <p id="originName" class="font-medium text-foreground"></p>
+                <p id="originAddress" class="text-sm text-muted"></p>
+                <p id="originCity" class="text-sm text-muted"></p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs text-muted">To</p>
+                <p id="destName" class="font-medium text-foreground"></p>
+                <p id="destAddress" class="text-sm text-muted"></p>
+                <p id="destCity" class="text-sm text-muted"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Info -->
+        <div class="bg-white rounded-2xl shadow-sm border border-border p-6">
+          <h3 class="font-semibold text-foreground mb-4">Delivery Information</h3>
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs text-muted">Estimated Delivery</p>
+              <p id="estimatedDelivery" class="text-2xl font-bold text-primary"></p>
+            </div>
+            <div>
+              <p class="text-xs text-muted">Last Updated</p>
+              <p id="lastUpdated" class="font-medium text-foreground"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-secondary text-white py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+      <p class="text-slate-400">&copy; 2026 SwiftTrack. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="package-store.js"></script>
+  <script>
+    // Get tracking number from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const trackingId = urlParams.get('id');
+
+    const loadingState = document.getElementById('loadingState');
+    const notFoundState = document.getElementById('notFoundState');
+    const specialStatus = document.getElementById('specialStatus');
+    const trackingContent = document.getElementById('trackingContent');
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    }
+
+    function formatDateTime(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
+    function getStatusLabel(status) {
+      const labels = {
+        'in_transit': 'In Transit',
+        'out_for_delivery': 'Out for Delivery',
+        'delivered': 'Delivered',
+        'picked_up': 'Picked Up',
+        'exception': 'Exception'
+      };
+      return labels[status] || status;
+    }
+
+    function showSpecialStatus(pkg) {
+      specialStatus.classList.remove('hidden');
+      loadingState.classList.add('hidden');
+      trackingContent.classList.add('hidden');
+
+      const icon = document.getElementById('specialStatusIcon');
+      const title = document.getElementById('specialStatusTitle');
+      const message = document.getElementById('specialStatusMessage');
+
+      if (pkg.status === 'picked_up') {
+        icon.className = 'w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 bg-indigo-100';
+        icon.innerHTML = `<svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>`;
+        title.textContent = 'Package Picked Up';
+        message.textContent = 'Thanks for working with us! Your package has been collected.';
+      } else if (pkg.status === 'delivered') {
+        icon.className = 'w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 bg-green-100';
+        icon.innerHTML = `<svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>`;
+        title.textContent = 'Package Delivered';
+        message.textContent = `Package is at ${pkg.currentLocation}. Come for pick up!`;
+      }
+    }
+
+    function renderMap(pkg) {
+      const routeCities = PackageStore.getRouteCities();
+      const currentIndex = pkg.currentLocationIndex || 0;
+      const totalCities = routeCities.length;
+      
+      // Calculate positions
+      const originX = 40;
+      const destX = 360;
+      const midY = 100;
+      
+      // Create curved path
+      const pathData = `M ${originX} ${midY} Q ${(originX + destX) / 2} ${midY - 60} ${destX} ${midY}`;
+      
+      document.getElementById('routePath').setAttribute('d', pathData);
+      document.getElementById('dashPath').setAttribute('d', pathData);
+      
+      // Calculate progress
+      const progress = currentIndex / (totalCities - 1);
+      
+      // Position markers
+      document.getElementById('originMarker').setAttribute('transform', `translate(${originX}, ${midY})`);
+      document.getElementById('destMarker').setAttribute('transform', `translate(${destX}, ${midY})`);
+      
+      // Calculate current position on curve
+      const currentX = originX + (destX - originX) * progress;
+      const currentY = midY - 60 * Math.sin(Math.PI * progress);
+      document.getElementById('currentMarker').setAttribute('transform', `translate(${currentX}, ${currentY})`);
+      
+      // Update current location text
+      document.getElementById('currentLocationText').textContent = pkg.currentLocation;
+    }
+
+    function renderTimeline(events) {
+      const timeline = document.getElementById('timeline');
+      timeline.innerHTML = events.map((event, index) => `
+        <div class="timeline-item">
+          <div class="timeline-dot ${index === 0 ? 'current' : 'completed'}">
+            ${index === 0 ? '' : '<svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>'}
+          </div>
+          <div>
+            <p class="font-medium text-foreground">${event.status}</p>
+            <p class="text-sm text-muted">${event.location}</p>
+            <p class="text-xs text-muted mt-1">${formatDateTime(event.timestamp)}</p>
+            ${event.description ? `<p class="text-sm text-muted mt-1">${event.description}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPackage(pkg) {
+      // Check for special status
+      if (pkg.status === 'picked_up' || pkg.status === 'delivered') {
+        showSpecialStatus(pkg);
+        return;
+      }
+
+      loadingState.classList.add('hidden');
+      trackingContent.classList.remove('hidden');
+
+      // Update tracking number and status
+      document.getElementById('trackingNumber').textContent = pkg.trackingNumber;
+      const statusBadge = document.getElementById('statusBadge');
+      statusBadge.textContent = getStatusLabel(pkg.status);
+      statusBadge.className = `status-badge ${pkg.status}`;
+
+      // Render map
+      renderMap(pkg);
+
+      // Render timeline
+      renderTimeline(pkg.events);
+
+      // Update shipment details
+      document.getElementById('originName').textContent = pkg.origin.name;
+      document.getElementById('originAddress').textContent = pkg.origin.address;
+      document.getElementById('originCity').textContent = pkg.origin.city;
+
+      document.getElementById('destName').textContent = pkg.destination.name;
+      document.getElementById('destAddress').textContent = pkg.destination.address;
+      document.getElementById('destCity').textContent = pkg.destination.city;
+
+      // Update delivery info
+      document.getElementById('estimatedDelivery').textContent = formatDate(pkg.estimatedDelivery);
+      document.getElementById('lastUpdated').textContent = formatDateTime(pkg.lastUpdated);
+    }
+
+    function loadPackage() {
+      if (!trackingId) {
+        loadingState.classList.add('hidden');
+        notFoundState.classList.remove('hidden');
+        return;
+      }
+
+      const pkg = PackageStore.getPackage(trackingId);
+      
+      if (!pkg) {
+        loadingState.classList.add('hidden');
+        notFoundState.classList.remove('hidden');
+        return;
+      }
+
+      renderPackage(pkg);
+    }
+
+    // Initial load
+    loadPackage();
+
+    // Auto-refresh every 30 seconds
+    setInterval(() => {
+      PackageStore.checkAutoUpdate();
+      loadPackage();
+    }, 30000);
+  </script>
+</body>
+</html>

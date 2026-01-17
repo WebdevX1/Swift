@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - SwiftTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0066FF',
+            'primary-dark': '#0052CC',
+            secondary: '#1a1a2e',
+            accent: '#00D4AA',
+            background: '#f8fafc',
+            foreground: '#0f172a',
+            muted: '#64748b',
+            border: '#e2e8f0'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-background min-h-screen">
+  <!-- Login Screen -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center px-4">
+    <div class="bg-white rounded-2xl shadow-lg border border-border p-8 w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-foreground">Admin Access</h1>
+        <p class="text-muted mt-2">Enter your password to access the dashboard</p>
+      </div>
+      <form id="loginForm">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-foreground mb-2">Password</label>
+          <input 
+            type="password" 
+            id="passwordInput" 
+            class="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary focus:border-transparent"
+            placeholder="Enter admin password"
+          >
+        </div>
+        <p id="loginError" class="text-red-500 text-sm mb-4 hidden">Incorrect password. Please try again.</p>
+        <button type="submit" class="w-full btn-primary py-3 rounded-lg">
+          Access Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="hidden">
+    <!-- Header -->
+    <header class="bg-white border-b border-border sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <a href="index.html" class="flex items-center gap-2">
+            <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+              </svg>
+            </div>
+            <span class="text-xl font-bold text-foreground">SwiftTrack</span>
+            <span class="bg-primary/10 text-primary text-xs font-semibold px-2 py-1 rounded">Admin</span>
+          </a>
+          <button id="logoutBtn" class="text-muted hover:text-foreground transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-xl p-4 border border-border">
+          <p class="text-muted text-sm">Total Packages</p>
+          <p id="statTotal" class="text-2xl font-bold text-foreground">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-border">
+          <p class="text-muted text-sm">In Transit</p>
+          <p id="statInTransit" class="text-2xl font-bold text-blue-600">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-border">
+          <p class="text-muted text-sm">Delivered</p>
+          <p id="statDelivered" class="text-2xl font-bold text-green-600">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-border">
+          <p class="text-muted text-sm">Out for Delivery</p>
+          <p id="statOutForDelivery" class="text-2xl font-bold text-amber-600">0</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Package List -->
+        <div class="lg:col-span-1 bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div class="p-4 border-b border-border flex justify-between items-center">
+            <h2 class="font-semibold text-foreground">Packages</h2>
+            <button id="newPackageBtn" class="btn-primary text-sm px-3 py-1.5 rounded-lg flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              New
+            </button>
+          </div>
+          <div id="packageList" class="max-h-96 overflow-y-auto"></div>
+        </div>
+
+        <!-- Package Editor -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div class="p-4 border-b border-border">
+            <h2 class="font-semibold text-foreground">Package Details</h2>
+          </div>
+          
+          <!-- No package selected -->
+          <div id="noPackageSelected" class="p-8 text-center text-muted">
+            <svg class="w-16 h-16 mx-auto mb-4 text-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+            </svg>
+            <p>Select a package to view and edit details</p>
+          </div>
+
+          <!-- Package editor form -->
+          <div id="packageEditor" class="hidden p-6">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <p class="text-sm text-muted">Tracking Number</p>
+                <p id="editorTrackingNumber" class="text-xl font-bold text-foreground"></p>
+              </div>
+              <a id="viewTrackingLink" href="#" target="_blank" class="btn-secondary text-sm px-3 py-1.5 rounded-lg">
+                View Tracking Page
+              </a>
+            </div>
+
+            <!-- Status Update -->
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-foreground mb-2">Status</label>
+              <div class="flex flex-wrap gap-2">
+                <button data-status="in_transit" class="status-btn px-4 py-2 rounded-lg border-2 transition-all">In Transit</button>
+                <button data-status="out_for_delivery" class="status-btn px-4 py-2 rounded-lg border-2 transition-all">Out for Delivery</button>
+                <button data-status="delivered" class="status-btn px-4 py-2 rounded-lg border-2 transition-all">Delivered</button>
+                <button data-status="picked_up" class="status-btn px-4 py-2 rounded-lg border-2 transition-all">Picked Up</button>
+              </div>
+            </div>
+
+            <!-- Location Update -->
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-foreground mb-2">Current Location</label>
+              <select id="locationSelect" class="w-full px-4 py-3 rounded-lg border border-border focus:ring-2 focus:ring-primary">
+                <!-- Options populated by JS -->
+              </select>
+            </div>
+
+            <!-- Origin/Destination -->
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+              <div class="p-4 bg-gray-50 rounded-xl">
+                <div class="flex justify-between items-center mb-3">
+                  <h3 class="font-medium text-foreground">Origin</h3>
+                  <button id="editOriginBtn" class="text-primary text-sm hover:underline">Edit</button>
+                </div>
+                <div id="originDisplay">
+                  <p id="originDisplayName" class="font-medium text-foreground"></p>
+                  <p id="originDisplayAddress" class="text-sm text-muted"></p>
+                  <p id="originDisplayCity" class="text-sm text-muted"></p>
+                </div>
+                <div id="originEdit" class="hidden space-y-3">
+                  <input type="text" id="originNameInput" placeholder="Sender Name" class="w-full px-3 py-2 rounded-lg border border-border text-sm">
+                  <input type="text" id="originAddressInput" placeholder="Address" class="w-full px-3 py-2 rounded-lg border border-border text-sm">
+                  <input type="text" id="originCityInput" placeholder="City, State" class="w-full px-3 py-2 rounded-lg border border-border text-sm">
+                  <div class="flex gap-2">
+                    <button id="saveOriginBtn" class="btn-primary text-sm px-3 py-1.5 rounded">Save</button>
+                    <button id="cancelOriginBtn" class="btn-secondary text-sm px-3 py-1.5 rounded">Cancel</button>
+                  </div>
+                </div>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-xl">
+                <div class="flex justify-between items-center mb-3">
+                  <h3 class="font-medium text-foreground">Destination</h3>
+                  <button id="editDestBtn" class="text-primary text-sm hover:underline">Edit</button>
+                </div>
+                <div id="destDisplay">
+                  <p id="destDisplayName" class="font-medium text-foreground"></p>
+                  <p id="destDisplayAddress" class="text-sm text-muted"></p>
+                  <p id="destDisplayCity" class="text-sm text-muted"></p>
+                </div>
+                <div id="destEdit" class="hidden space-y-3">
+                  <input type="text" id="destNameInput" placeholder="Recipient Name" class="w-full px-3 py-2 rounded-lg border border-border text-sm">
+                  <input type="text" id="destAddressInput" placeholder="Address" class="w-full px-3 py-2 rounded-lg border border-border text-sm">
+                  <input type="text" id="destCityInput" placeholder="City, State" class="w-full px-3 py-2 rounded-lg border border-border text-sm">
+                  <div class="flex gap-2">
+                    <button id="saveDestBtn" class="btn-primary text-sm px-3 py-1.5 rounded">Save</button>
+                    <button id="cancelDestBtn" class="btn-secondary text-sm px-3 py-1.5 rounded">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Delete Package -->
+            <div class="pt-4 border-t border-border">
+              <button id="deletePackageBtn" class="text-red-500 hover:text-red-600 text-sm flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete Package
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create Package Modal -->
+  <div id="createModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-foreground">Create New Package</h2>
+        <button id="closeModalBtn" class="text-muted hover:text-foreground">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="createForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-foreground mb-1">Tracking Number</label>
+          <input type="text" id="newTrackingNumber" placeholder="e.g., SWT-123456789" class="w-full px-4 py-2 rounded-lg border border-border" required>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Sender Name</label>
+            <input type="text" id="newSenderName" placeholder="Sender name" class="w-full px-4 py-2 rounded-lg border border-border" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Recipient Name</label>
+            <input type="text" id="newRecipientName" placeholder="Recipient name" class="w-full px-4 py-2 rounded-lg border border-border" required>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Origin Address</label>
+            <input type="text" id="newOriginAddress" placeholder="Origin address" class="w-full px-4 py-2 rounded-lg border border-border" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Destination Address</label>
+            <input type="text" id="newDestAddress" placeholder="Destination address" class="w-full px-4 py-2 rounded-lg border border-border" required>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Origin City</label>
+            <input type="text" id="newOriginCity" placeholder="City, State" class="w-full px-4 py-2 rounded-lg border border-border" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-foreground mb-1">Destination City</label>
+            <input type="text" id="newDestCity" placeholder="City, State" class="w-full px-4 py-2 rounded-lg border border-border" required>
+          </div>
+        </div>
+        <button type="submit" class="w-full btn-primary py-3 rounded-lg mt-4">Create Package</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="package-store.js"></script>
+  <script>
+    const ADMIN_PASSWORD = 'track-080080080';
+    let selectedPackage = null;
+
+    // Elements
+    const loginScreen = document.getElementById('loginScreen');
+    const adminDashboard = document.getElementById('adminDashboard');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const packageList = document.getElementById('packageList');
+    const noPackageSelected = document.getElementById('noPackageSelected');
+    const packageEditor = document.getElementById('packageEditor');
+    const createModal = document.getElementById('createModal');
+
+    // Check if already logged in
+    if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+      showDashboard();
+    }
+
+    // Login handler
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const password = document.getElementById('passwordInput').value;
+      
+      if (password === ADMIN_PASSWORD) {
+        sessionStorage.setItem('adminLoggedIn', 'true');
+        showDashboard();
+      } else {
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    // Logout handler
+    logoutBtn.addEventListener('click', function() {
+      sessionStorage.removeItem('adminLoggedIn');
+      loginScreen.classList.remove('hidden');
+      adminDashboard.classList.add('hidden');
+    });
+
+    function showDashboard() {
+      loginScreen.classList.add('hidden');
+      adminDashboard.classList.remove('hidden');
+      loadPackages();
+    }
+
+    function loadPackages() {
+      const packages = PackageStore.getPackages();
+      const packageArray = Object.values(packages);
+
+      // Update stats
+      document.getElementById('statTotal').textContent = packageArray.length;
+      document.getElementById('statInTransit').textContent = packageArray.filter(p => p.status === 'in_transit').length;
+      document.getElementById('statDelivered').textContent = packageArray.filter(p => p.status === 'delivered').length;
+      document.getElementById('statOutForDelivery').textContent = packageArray.filter(p => p.status === 'out_for_delivery').length;
+
+      // Render package list
+      packageList.innerHTML = packageArray.map(pkg => `
+        <div class="package-item p-4 border-b border-border cursor-pointer hover:bg-gray-50 transition-colors ${selectedPackage?.trackingNumber === pkg.trackingNumber ? 'bg-primary/5' : ''}" data-tracking="${pkg.trackingNumber}">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="font-medium text-foreground">${pkg.trackingNumber}</p>
+              <p class="text-sm text-muted">${pkg.currentLocation}</p>
+            </div>
+            <span class="status-badge ${pkg.status}">${PackageStore.getStatusLabel(pkg.status)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Add click handlers
+      document.querySelectorAll('.package-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const trackingNumber = item.dataset.tracking;
+          selectPackage(trackingNumber);
+        });
+      });
+
+      // Populate location dropdown
+      const locationSelect = document.getElementById('locationSelect');
+      const cities = PackageStore.getRouteCities();
+      locationSelect.innerHTML = cities.map(city => 
+        `<option value="${city.name}">${city.name}</option>`
+      ).join('');
+    }
+
+    function selectPackage(trackingNumber) {
+      selectedPackage = PackageStore.getPackage(trackingNumber);
+      if (!selectedPackage) return;
+
+      noPackageSelected.classList.add('hidden');
+      packageEditor.classList.remove('hidden');
+
+      // Update editor
+      document.getElementById('editorTrackingNumber').textContent = selectedPackage.trackingNumber;
+      document.getElementById('viewTrackingLink').href = `track.html?id=${selectedPackage.trackingNumber}`;
+      document.getElementById('locationSelect').value = selectedPackage.currentLocation;
+
+      // Update status buttons
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        const status = btn.dataset.status;
+        if (status === selectedPackage.status) {
+          btn.classList.add('border-primary', 'bg-primary/10', 'text-primary');
+          btn.classList.remove('border-border', 'text-muted');
+        } else {
+          btn.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+          btn.classList.add('border-border', 'text-muted');
+        }
+      });
+
+      // Update origin/destination displays
+      document.getElementById('originDisplayName').textContent = selectedPackage.origin.name;
+      document.getElementById('originDisplayAddress').textContent = selectedPackage.origin.address;
+      document.getElementById('originDisplayCity').textContent = selectedPackage.origin.city;
+
+      document.getElementById('destDisplayName').textContent = selectedPackage.destination.name;
+      document.getElementById('destDisplayAddress').textContent = selectedPackage.destination.address;
+      document.getElementById('destDisplayCity').textContent = selectedPackage.destination.city;
+
+      // Highlight selected in list
+      document.querySelectorAll('.package-item').forEach(item => {
+        if (item.dataset.tracking === trackingNumber) {
+          item.classList.add('bg-primary/5');
+        } else {
+          item.classList.remove('bg-primary/5');
+        }
+      });
+    }
+
+    // Status button handlers
+    document.querySelectorAll('.status-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!selectedPackage) return;
+        const newStatus = btn.dataset.status;
+        PackageStore.updateStatus(selectedPackage.trackingNumber, newStatus);
+        loadPackages();
+        selectPackage(selectedPackage.trackingNumber);
+      });
+    });
+
+    // Location change handler
+    document.getElementById('locationSelect').addEventListener('change', function() {
+      if (!selectedPackage) return;
+      PackageStore.updateLocation(selectedPackage.trackingNumber, this.value);
+      loadPackages();
+      selectPackage(selectedPackage.trackingNumber);
+    });
+
+    // Origin edit handlers
+    document.getElementById('editOriginBtn').addEventListener('click', () => {
+      document.getElementById('originDisplay').classList.add('hidden');
+      document.getElementById('originEdit').classList.remove('hidden');
+      document.getElementById('originNameInput').value = selectedPackage.origin.name;
+      document.getElementById('originAddressInput').value = selectedPackage.origin.address;
+      document.getElementById('originCityInput').value = selectedPackage.origin.city;
+    });
+
+    document.getElementById('cancelOriginBtn').addEventListener('click', () => {
+      document.getElementById('originDisplay').classList.remove('hidden');
+      document.getElementById('originEdit').classList.add('hidden');
+    });
+
+    document.getElementById('saveOriginBtn').addEventListener('click', () => {
+      PackageStore.updatePackageDetails(selectedPackage.trackingNumber, {
+        origin: {
+          name: document.getElementById('originNameInput').value,
+          address: document.getElementById('originAddressInput').value,
+          city: document.getElementById('originCityInput').value
+        }
+      });
+      document.getElementById('originDisplay').classList.remove('hidden');
+      document.getElementById('originEdit').classList.add('hidden');
+      loadPackages();
+      selectPackage(selectedPackage.trackingNumber);
+    });
+
+    // Destination edit handlers
+    document.getElementById('editDestBtn').addEventListener('click', () => {
+      document.getElementById('destDisplay').classList.add('hidden');
+      document.getElementById('destEdit').classList.remove('hidden');
+      document.getElementById('destNameInput').value = selectedPackage.destination.name;
+      document.getElementById('destAddressInput').value = selectedPackage.destination.address;
+      document.getElementById('destCityInput').value = selectedPackage.destination.city;
+    });
+
+    document.getElementById('cancelDestBtn').addEventListener('click', () => {
+      document.getElementById('destDisplay').classList.remove('hidden');
+      document.getElementById('destEdit').classList.add('hidden');
+    });
+
+    document.getElementById('saveDestBtn').addEventListener('click', () => {
+      PackageStore.updatePackageDetails(selectedPackage.trackingNumber, {
+        destination: {
+          name: document.getElementById('destNameInput').value,
+          address: document.getElementById('destAddressInput').value,
+          city: document.getElementById('destCityInput').value
+        }
+      });
+      document.getElementById('destDisplay').classList.remove('hidden');
+      document.getElementById('destEdit').classList.add('hidden');
+      loadPackages();
+      selectPackage(selectedPackage.trackingNumber);
+    });
+
+    // Delete package handler
+    document.getElementById('deletePackageBtn').addEventListener('click', () => {
+      if (!selectedPackage) return;
+      if (confirm(`Are you sure you want to delete package ${selectedPackage.trackingNumber}?`)) {
+        PackageStore.deletePackage(selectedPackage.trackingNumber);
+        selectedPackage = null;
+        noPackageSelected.classList.remove('hidden');
+        packageEditor.classList.add('hidden');
+        loadPackages();
+      }
+    });
+
+    // Create package handlers
+    document.getElementById('newPackageBtn').addEventListener('click', () => {
+      createModal.classList.remove('hidden');
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      createModal.classList.add('hidden');
+    });
+
+    createModal.addEventListener('click', (e) => {
+      if (e.target === createModal) {
+        createModal.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('createForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const newPackage = {
+        trackingNumber: document.getElementById('newTrackingNumber').value.toUpperCase(),
+        senderName: document.getElementById('newSenderName').value,
+        recipientName: document.getElementById('newRecipientName').value,
+        originAddress: document.getElementById('newOriginAddress').value,
+        destinationAddress: document.getElementById('newDestAddress').value,
+        originCity: document.getElementById('newOriginCity').value,
+        destinationCity: document.getElementById('newDestCity').value
+      };
+
+      PackageStore.createPackage(newPackage);
+      createModal.classList.add('hidden');
+      this.reset();
+      loadPackages();
+      selectPackage(newPackage.trackingNumber);
+    });
+  </script>
+</body>
+</html>
